@@ -82,6 +82,17 @@ clip-api/*.pyc
 clip-api/embeddings.npy
 
 # Large directories that should not be tracked
-clip-api/
 .venv/
 venv/
+
+# Python cache files
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+
+# Large data files
+*.npy
+*.npz
+*.pkl
+*.pickle
