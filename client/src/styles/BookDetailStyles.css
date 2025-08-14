@@ -1,0 +1,176 @@
+/* BookDetail Styles */
+.book-detail-container {
+    background-color: #f8f9fa;
+    min-height: 100vh;
+}
+
+.book-image-container {
+    transition: transform 0.3s ease;
+}
+
+.book-image-container:hover {
+    transform: scale(1.02);
+}
+
+.book-title {
+    color: #2c3e50;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.book-price {
+    color: #e74c3c;
+    font-weight: bold;
+    font-size: 1.5rem;
+}
+
+.book-info-item {
+    margin-bottom: 1rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #ecf0f1;
+}
+
+.book-info-item:last-child {
+    border-bottom: none;
+}
+
+.book-description {
+    background-color: #f8f9fa;
+    padding: 1rem;
+    border-radius: 8px;
+    border-left: 4px solid #3498db;
+}
+
+.rating-stars {
+    color: #f39c12;
+}
+
+.action-buttons {
+    gap: 1rem;
+}
+
+.action-buttons .ant-btn {
+    border-radius: 6px;
+    font-weight: 500;
+}
+
+.policy-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.policy-card .ant-card-head-title {
+    color: white;
+}
+
+.policy-card ul li {
+    color: white;
+    margin-bottom: 0.5rem;
+}
+
+.book-card {
+    transition: all 0.3s ease;
+    border: 1px solid #e9ecef;
+}
+
+.book-card:hover {
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    transform: translateY(-2px);
+}
+
+.category-tag {
+    font-size: 0.9rem;
+    padding: 4px 12px;
+    border-radius: 20px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .book-title {
+        font-size: 1.5rem;
+    }
+    
+    .book-price {
+        font-size: 1.3rem;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+    }
+    
+    .action-buttons .ant-btn {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+}
+
+/* Loading animation */
+.loading-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 60vh;
+}
+
+/* Error state */
+.error-container {
+    text-align: center;
+    padding: 2rem;
+}
+
+.error-container h3 {
+    color: #e74c3c;
+    margin-bottom: 1rem;
+}
+
+/* Breadcrumb styling */
+.breadcrumb-link {
+    color: #3498db;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.breadcrumb-link:hover {
+    color: #2980b9;
+    text-decoration: underline;
+}
+
+/* Card hover effects */
+.info-card {
+    transition: all 0.3s ease;
+}
+
+.info-card:hover {
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+/* Price styling */
+.price-container {
+    background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+    color: white;
+    padding: 1rem;
+    border-radius: 8px;
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+.price-container .ant-typography {
+    color: white;
+    margin-bottom: 0;
+}
+
+/* Author and publisher info */
+.author-info, .publisher-info {
+    background-color: #f8f9fa;
+    padding: 0.75rem;
+    border-radius: 6px;
+    border-left: 3px solid #3498db;
+}
+
+/* Quantity info */
+.quantity-info {
+    background-color: #fff3cd;
+    padding: 0.75rem;
+    border-radius: 6px;
+    border-left: 3px solid #ffc107;
+} 
