@@ -9,10 +9,11 @@ import {
     message,
 } from "antd";
 import Layout from "../../../components/Layout";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { hideLoading, showLoading } from "../../../redux/features/alertSlice";
 
 const AccountPage = () => {
+    const { user } = useSelector((state) => state.user);
     const [accounts, setAccounts] = useState([]);
     const [searchTerm, setSearchTerm] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
@@ -91,7 +92,6 @@ const AccountPage = () => {
                                 <th>Email</th>
                                 <th>Số điện thoại</th>
                                 <th>Địa chỉ</th>
-                                {role === "employee" && <th>Ngày nhận việc</th>}
                                 <th>Trạng thái</th>
                                 <th>Hành động</th>
                             </tr>
@@ -105,9 +105,6 @@ const AccountPage = () => {
                                         <td>{acc.email}</td>
                                         <td>{acc.phone}</td>
                                         <td>{acc.address}</td>
-                                        {role === "employee" && (
-                                            <td>{new Date(acc.hire_date).toLocaleDateString()}</td>
-                                        )}
                                         <td>
                                             <span className={`badge ${acc.isBlocked ? 'bg-danger' : 'bg-success'}`}>
                                                 {acc.isBlocked ? "Bị khóa" : "Hoạt động"}
@@ -128,7 +125,7 @@ const AccountPage = () => {
                             ) : (
                                 <tr>
                                     <td
-                                        colSpan={role === "employee" ? 8 : 7}
+                                        colSpan={7}
                                         className="text-center text-danger"
                                     >
                                         Không tìm thấy tài khoản nào.
@@ -189,6 +186,9 @@ const AccountPage = () => {
                 }}
             >
                 <h1 className="text-center mb-4">👤 QUẢN LÝ TÀI KHOẢN</h1>
+                <p className="text-center text-muted mb-4">
+                    {user?.role === 'employee' ? 'Nhân viên' : 'Admin'} - Quản lý tài khoản người dùng
+                </p>
 
                 <div className="d-flex justify-content-center mb-3">
                     <div

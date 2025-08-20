@@ -9,7 +9,7 @@ import { setUser } from "../redux/features/userSlice";
 
 const { Header, Content, Footer } = Layout;
 
-const GuestHomePage = ({ children }) => {
+const GuestLayout = ({ children }) => {
     const location = useLocation();
     const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
     const { user } = useSelector((state) => state.user);
@@ -35,7 +35,7 @@ const GuestHomePage = ({ children }) => {
     const getSelectedKey = () => {
         const currentPath = location.pathname;
         const matchedItem = SidebarMenu.find((item) => item.path === currentPath);
-        return matchedItem ? matchedItem.path : "/";
+        return matchedItem ? matchedItem.path : "/home";
     };
 
     // Menu cho chế độ mobile
@@ -247,4 +247,4 @@ const GuestHomePage = ({ children }) => {
     );
 };
 
-export default GuestHomePage;
+export default GuestLayout;

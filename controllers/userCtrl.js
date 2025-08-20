@@ -28,8 +28,15 @@ const registerController = async (req, res) => {
         req.body.password = hashPassword;
         // req.body.status = "pending";//
         req.body._id = new mongoose.Types.ObjectId();//
+        
+        // Đảm bảo role mặc định là customer nếu không được chỉ định
+        if (!req.body.role) {
+            req.body.role = "customer";
+        }
+        
         const newUser = new userModel(req.body);
         await newUser.save();
+        
         res.status(201).send({ message: "Register Successfully", success: true });
     } catch (error) {
         console.log(error);

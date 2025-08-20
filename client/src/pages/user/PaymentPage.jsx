@@ -212,7 +212,13 @@ const PaymentPage = () => {
             });
             const data = await res.json();
             if (data && data.paymentUrl) {
-                window.location.href = data.paymentUrl;
+                // Đóng modal trước khi chuyển hướng
+                setPaymentModalVisible(false);
+                message.success("Đang chuyển đến cổng thanh toán VNPay...");
+                // Chờ một chút để người dùng thấy thông báo
+                setTimeout(() => {
+                    window.location.href = data.paymentUrl;
+                }, 1000);
             } else {
                 message.error('Không thể tạo liên kết thanh toán.');
             }
@@ -427,7 +433,7 @@ const PaymentPage = () => {
                                 title="Không tìm thấy thông tin đơn hàng"
                                 subTitle="Vui lòng quay lại trang chủ"
                                 extra={
-                                    <Button type="primary" onClick={() => navigate("/")}>
+                                    <Button type="primary" onClick={() => navigate("/home")}>
                                         Về trang chủ
                                     </Button>
                                 }
@@ -663,22 +669,35 @@ const PaymentPage = () => {
                                     </div>
                                 )}
                                 
-                                <Button 
-                                    type="primary" 
-                                    size="large"
-                                    onClick={() => handlePaymentMethodSelect("vnpay")}
-                                    icon={<CreditCardOutlined />}
-                                    style={{ 
-                                        backgroundColor: "#0055a4", 
-                                        borderColor: "#0055a4",
-                                        borderRadius: "8px",
-                                        fontWeight: "bold",
-                                        boxShadow: "0 4px 12px rgba(0, 85, 164, 0.3)"
-                                    }}
-                                    disabled={isPolling}
-                                >
-                                    {isPolling ? 'Đang xử lý...' : 'Thanh toán qua VNPay'}
-                                </Button>
+                                <Space>
+                                    <Button 
+                                        type="primary" 
+                                        size="large"
+                                        onClick={() => handlePaymentMethodSelect("vnpay")}
+                                        icon={<CreditCardOutlined />}
+                                        style={{ 
+                                            backgroundColor: "#0055a4", 
+                                            borderColor: "#0055a4",
+                                            borderRadius: "8px",
+                                            fontWeight: "bold",
+                                            boxShadow: "0 4px 12px rgba(0, 85, 164, 0.3)"
+                                        }}
+                                        disabled={isPolling}
+                                    >
+                                        {isPolling ? 'Đang xử lý...' : 'Thanh toán qua VNPay'}
+                                    </Button>
+                                    
+                                    <Button 
+                                        size="large"
+                                        onClick={() => navigate("/user/orders")}
+                                        style={{
+                                            borderRadius: "8px",
+                                            fontWeight: "bold"
+                                        }}
+                                    >
+                                        Xem đơn hàng
+                                    </Button>
+                                </Space>
                             </div>
                         </Card>
                     )}
@@ -741,7 +760,7 @@ const PaymentPage = () => {
                                     </Button>,
                                     <Button 
                                         key="home"
-                                        onClick={() => navigate("/")}
+                                        onClick={() => navigate("/home")}
                                         style={{
                                             borderRadius: "8px",
                                             fontWeight: "bold"
@@ -850,6 +869,18 @@ const PaymentPage = () => {
                                         Xem đơn hàng
                                     </Button>
                                 </Space>
+                                
+                                {/* Thông báo cho đơn hàng VNPay */}
+                                {isVnPayPayment(orderData?.payment_method) && (
+                                    <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                                        <p className="text-blue-800 mb-2">
+                                            <strong>Lưu ý:</strong> Đơn hàng này sử dụng phương thức thanh toán VNPay.
+                                        </p>
+                                        <p className="text-blue-600 text-sm mb-0">
+                                            • Bạn có thể thanh toán ngay bây giờ hoặc thanh toán sau trong phần "Đơn hàng của tôi"
+                                        </p>
+                                    </div>
+                                )}
                             </div>
                         </Card>
                     )}

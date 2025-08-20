@@ -85,14 +85,23 @@ export const ProtectedRoute = ({ children }) => {
 
         // ✅ Bổ sung: nếu path bắt đầu bằng đúng role (vd: /admin, /customer, /employee) thì cho truy cập
         // ✅ Hoặc nếu là customer và truy cập trang chủ (/)
+        // ✅ Hoặc nếu là employee và truy cập route /admin (vì employee cũng cần quản lý sách, đơn hàng, đánh giá)
         if (
             allowedPaths.includes(currentPath) ||
             checkPathByRole(user.role, currentPath) ||
-            (user.role === "customer" && currentPath === "/")
+            (user.role === "customer" && currentPath === "/home") ||
+            (user.role === "employee" && currentPath.startsWith("/admin"))
         ) {
             return children;
         } else {
-            return <Navigate to="/" />;
+            // Chuyển hướng dựa trên vai trò người dùng
+            if (user.role === "admin") {
+                return <Navigate to="/admin/account" replace />;
+            } else if (user.role === "employee") {
+                return <Navigate to="/admin/book/" replace />;
+            } else {
+                return <Navigate to="/home" replace />;
+            }
         }
     }
 

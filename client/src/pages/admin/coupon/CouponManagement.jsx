@@ -57,6 +57,7 @@ const { RangePicker } = DatePicker;
 
 const CouponManagement = () => {
     const dispatch = useDispatch();
+    const { user } = useSelector((state) => state.user);
     const { coupons, couponStats, pagination, loading, error, success } = useSelector((state) => {
         console.log('Redux state.coupon:', state.coupon);
         console.log('Redux state.coupon.coupons:', state.coupon?.coupons);
@@ -415,6 +416,9 @@ const CouponManagement = () => {
             <Title level={2} style={{ marginBottom: 24 }}>
                 Quản lý mã giảm giá
             </Title>
+            <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
+                {user?.role === 'employee' ? 'Nhân viên' : 'Admin'} - Quản lý và tạo mã giảm giá cho khách hàng
+            </Text>
 
             {renderStats()}
             {renderTopUsedCoupons()}

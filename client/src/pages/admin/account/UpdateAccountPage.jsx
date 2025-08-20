@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from "react";
 import Layout from "../../../components/Layout";
-import { Form, Input, Select, message, DatePicker } from "antd";
+import { Form, Input, Select, message } from "antd";
 import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { hideLoading, showLoading } from "../../../redux/features/alertSlice";
 import axios from "axios";
-import dayjs from "dayjs";
 
 const UpdateAccountPage = () => {
     const { id } = useParams();
@@ -26,28 +25,14 @@ const UpdateAccountPage = () => {
             if (res.data.success) {
                 const accountData = res.data.data;
 
-                if (accountData.role === "employee") {
-                    form.setFieldsValue({
-                        name: accountData.name,
-                        email: accountData.email,
-                        phone: accountData.phone,
-                        address: accountData.address,
-                        role: accountData.role,
-                        isBlocked: accountData.isBlocked,
-                        hire_date: accountData?.hire_date
-                            ? dayjs(accountData.hire_date)
-                            : null,
-                    });
-                } else {
-                    form.setFieldsValue({
-                        name: accountData.name,
-                        email: accountData.email,
-                        phone: accountData.phone,
-                        address: accountData.address,
-                        role: accountData.role,
-                        isBlocked: accountData.isBlocked,
-                    });
-                }
+                form.setFieldsValue({
+                    name: accountData.name,
+                    email: accountData.email,
+                    phone: accountData.phone,
+                    address: accountData.address,
+                    role: accountData.role,
+                    isBlocked: accountData.isBlocked,
+                });
 
                 setRole(accountData.role);
             }
@@ -59,6 +44,7 @@ const UpdateAccountPage = () => {
     const handleUpdateAccount = async (values) => {
         try {
             dispatch(showLoading());
+            
             const res = await axios.put(
                 `http://localhost:8080/api/v1/admin/account/${id}`,
                 {
@@ -144,11 +130,7 @@ const UpdateAccountPage = () => {
                         </Select>
                     </Form.Item>
 
-                    {role === "employee" && (
-                        <Form.Item label="Ngày nhận việc" name="hire_date">
-                            <DatePicker style={{ width: "100%" }} format="DD/MM/YYYY" />
-                        </Form.Item>
-                    )}
+
 
                     <Form.Item
                         label="Trạng thái"

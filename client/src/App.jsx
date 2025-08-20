@@ -1,5 +1,5 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import HomePage from "./pages/HomePage";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import { useSelector } from "react-redux";
@@ -47,7 +47,7 @@ function App() {
               path='/'
               element={
                 <ProtectedRoute>
-                  <HomePage />
+                  <Navigate to="/home" replace />
                 </ProtectedRoute>
               }
             />

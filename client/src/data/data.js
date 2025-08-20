@@ -51,34 +51,9 @@ export const guestMenu = [
 
 export const adminMenu = [
     {
-        name: "Home",
-        path: "/",
-        icon: "fa-solid fa-house",
-    },
-    {
-        name: "Quản lý sách",
-        path: "/admin/book",
-        icon: "fa-solid fa-calendar-days",
-    },
-    {
-        name: "Quản lý danh mục sách",
-        path: "/admin/book-category",
-        icon: "fa-solid fa-store",
-    },
-    {
         name: "Quản lý Tài Khoản",
         path: "/admin/account",
         icon: "fas fa-users",
-    },
-    {
-        name: "Quản lý đơn hàng",
-        path: "/admin/orders",
-        icon: "fa-solid fa-store",
-    },
-    {
-        name: "Quản lý đánh giá",
-        path: "/admin/reviews",
-        icon: "fa-solid fa-star",
     },
     {
         name: "Quản lý mã giảm giá",
@@ -94,23 +69,23 @@ export const adminMenu = [
 
 export const employeeMenu = [
     {
-        name: "Home",
-        path: "/",
-        icon: "fa-solid fa-house",
-    },
-    {
         name: "Quản lý sách",
         path: "/admin/book",
-        icon: "fa-solid fa-calendar-days",
+        icon: "fa-solid fa-book",
     },
     {
         name: "Quản lý danh mục sách",
         path: "/admin/book-category",
-        icon: "fa-solid fa-store",
+        icon: "fa-solid fa-list",
     },
     {
-        name: "Quản lý Tài Khoản",
-        path: "/admin/account",
-        icon: "fas fa-users",
+        name: "Quản lý đơn hàng",
+        path: "/admin/orders",
+        icon: "fa-solid fa-shopping-bag",
+    },
+    {
+        name: "Quản lý đánh giá",
+        path: "/admin/reviews",
+        icon: "fa-solid fa-star",
     },
 ];

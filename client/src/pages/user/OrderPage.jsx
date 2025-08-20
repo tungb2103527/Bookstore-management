@@ -57,7 +57,11 @@ const OrderPage = () => {
     // Lấy dữ liệu từ cart hoặc từ location state
     useEffect(() => {
         const cartItems = location.state?.cartItems || [];
-        const totalPrice = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        const totalPrice = cartItems.reduce((sum, item) => {
+            const price = item.price || 0;
+            const quantity = item.quantity || 0;
+            return sum + (price * quantity);
+        }, 0);
         
         // Tính phí vận chuyển ban đầu (tiêu chuẩn)
         let initialShippingFee = 20000;
@@ -82,7 +86,9 @@ const OrderPage = () => {
     useEffect(() => {
         // Tính phí vận chuyển dựa trên tổng tiền sau khi áp dụng coupon và phương thức vận chuyển
         let newShippingFee = 20000;
-        const totalAfterDiscount = orderData.totalProductPrice - orderData.discountAmount;
+        const totalProductPrice = orderData.totalProductPrice || 0;
+        const discountAmount = orderData.discountAmount || 0;
+        const totalAfterDiscount = totalProductPrice - discountAmount;
         
         if (orderData.shippingMethod === "express") {
             newShippingFee = 50000; // Phí vận chuyển nhanh
@@ -94,7 +100,7 @@ const OrderPage = () => {
         }
 
         // Tính tổng thanh toán cuối cùng
-        const finalTotal = Math.max(0, orderData.totalProductPrice + newShippingFee - orderData.discountAmount);
+        const finalTotal = Math.max(0, totalProductPrice + newShippingFee - discountAmount);
         
         setOrderData(prev => ({
             ...prev,
@@ -131,10 +137,11 @@ const OrderPage = () => {
 
                 for (const product of orderData.products) {
                     const bookInventory = inventoryData.find(item => item._id === product._id);
-                    if (bookInventory && bookInventory.quantity < product.quantity) {
+                    const requestedQuantity = product.quantity || 0;
+                    if (bookInventory && bookInventory.quantity < requestedQuantity) {
                         insufficientItems.push({
-                            name: product.name,
-                            requested: product.quantity,
+                            name: product.name || 'Không có tên',
+                            requested: requestedQuantity,
                             available: bookInventory.quantity
                         });
                     }
@@ -193,11 +200,12 @@ const OrderPage = () => {
             width: 100,
             render: (_, record) => (
                 <Image
-                    src={record.image}
-                    alt={record.name}
+                    src={record.image || '/placeholder-image.png'}
+                    alt={record.name || 'Sản phẩm'}
                     width={60}
                     height={80}
                     style={{ objectFit: "cover" }}
+                    fallback="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMIAAADDCAYAAADQvc6UAAABRWlDQ1BJQ0MgUHJvZmlsZQAAKJFjYGASSSwoyGFhYGDIzSspCnJ3UoiIjFJgf8LAwSDCIMogwMCcmFxc4BgQ4ANUwgCjUcG3awyMIPqyLsis7PPOq3QdDFcvjV3jOD1boQVTPQrgSkktTgbSf4A4LbmgqISBgTEFyFYuLykAsTuAbJEioKOA7DkgdjqEvQHEToKwj4DVhAQ5A9k3gGyB5IxEoBmML4BsnSQk8XQkNtReEOBxcfXxUQg1Mjc0dyHgXNJBSWpFCYh2zi+oLMpMzyhRcASGUqqCZ16yno6CkYGRAQMDKMwhqj/fAIcloxgHQqxAjIHBEugw5sUIsSQpBobtQPdLciLEVJYzMPBHMDBsayhILEqEO4DxG0txmrERhM29nYGBddr//5/DGRjYNRkY/l7////39v///y4Dmn+LgeHANwDrkl1AuO+pmgAAADhlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAwqADAAQAAAABAAAAwwAAAAD9b/HnAAAHlklEQVR4Ae3dP3Ik1RnG4W+FgYxN"
                 />
             ),
         },
@@ -205,7 +213,7 @@ const OrderPage = () => {
             title: "Tên sản phẩm",
             dataIndex: "name",
             key: "name",
-            render: (text) => <Text strong>{text}</Text>,
+            render: (text) => <Text strong>{text || 'Không có tên'}</Text>,
         },
         {
             title: "Đơn giá",
@@ -213,7 +221,7 @@ const OrderPage = () => {
             key: "price",
             render: (price) => (
                 <Text strong style={{ color: '#1890ff' }}>
-                    {formatCurrency(price)}
+                    {formatCurrency(price || 0)}
                 </Text>
             ),
         },
@@ -222,17 +230,20 @@ const OrderPage = () => {
             dataIndex: "quantity",
             key: "quantity",
             render: (quantity) => (
-                <Text style={{ fontWeight: '500' }}>{quantity}</Text>
+                <Text style={{ fontWeight: '500' }}>{quantity || 0}</Text>
             ),
         },
         {
             title: "Thành tiền",
             key: "subtotal",
-            render: (_, record) => (
-                <Text strong style={{ color: '#52c41a', fontSize: '14px' }}>
-                    {formatCurrency(record.price * record.quantity)}
-                </Text>
-            ),
+            render: (_, record) => {
+                const subtotal = (record.price || 0) * (record.quantity || 0);
+                return (
+                    <Text strong style={{ color: '#52c41a', fontSize: '14px' }}>
+                        {formatCurrency(subtotal)}
+                    </Text>
+                );
+            },
         },
     ];
 
@@ -246,7 +257,9 @@ const OrderPage = () => {
     const handleShippingMethodChange = (method) => {
         // Tính phí vận chuyển dựa trên phương thức và tổng tiền sau khi áp dụng coupon
         let newShippingFee = 20000;
-        const totalAfterDiscount = orderData.totalProductPrice - orderData.discountAmount;
+        const totalProductPrice = orderData.totalProductPrice || 0;
+        const discountAmount = orderData.discountAmount || 0;
+        const totalAfterDiscount = totalProductPrice - discountAmount;
         
         if (method === "express") {
             newShippingFee = 50000; // Phí vận chuyển nhanh
@@ -360,7 +373,7 @@ const OrderPage = () => {
                     "http://localhost:8080/api/v1/coupons/validate",
                     {
                         coupon_code: orderData.coupon.coupon_code,
-                        order_amount: orderData.totalProductPrice,
+                        order_amount: orderData.totalProductPrice || 0,
                         book_ids: orderData.products.map(item => item._id)
                     },
                     {
@@ -378,6 +391,59 @@ const OrderPage = () => {
             }
         }
 
+        // Nếu là VNPay, hiện thông báo hỏi có thanh toán bây giờ không
+        if (orderData.paymentMethod === "vnpay") {
+            Modal.confirm({
+                title: 'Xác nhận đặt hàng',
+                content: (
+                    <div>
+                        <p>Bạn đã chọn thanh toán qua VNPay.</p>
+                        <p>Bạn có muốn thanh toán ngay bây giờ không?</p>
+                        <div style={{ 
+                            backgroundColor: '#f6ffed', 
+                            padding: '12px', 
+                            borderRadius: '6px',
+                            border: '1px solid #b7eb8f',
+                            marginTop: '12px'
+                        }}>
+                            <p style={{ margin: 0, fontWeight: '500' }}>
+                                Tổng thanh toán: <span style={{ color: '#1890ff', fontSize: '16px' }}>
+                                    {formatCurrency(calculateTotalPayment())}
+                                </span>
+                            </p>
+                        </div>
+                        <div style={{ 
+                            backgroundColor: '#e6f7ff', 
+                            padding: '8px', 
+                            borderRadius: '4px',
+                            border: '1px solid #91d5ff',
+                            marginTop: '8px'
+                        }}>
+                            <p style={{ margin: 0, fontSize: '12px', color: '#1890ff' }}>
+                                💡 <strong>Lưu ý:</strong> Nếu chọn "Chỉ đặt hàng", bạn có thể thanh toán sau trong phần "Đơn hàng của tôi"
+                            </p>
+                        </div>
+                    </div>
+                ),
+                okText: 'Thanh toán ngay',
+                cancelText: 'Chỉ đặt hàng',
+                onOk: () => {
+                    // Thanh toán ngay
+                    placeOrderAndRedirectToPayment();
+                },
+                onCancel: () => {
+                    // Chỉ đặt hàng, không thanh toán
+                    placeOrderOnly();
+                }
+            });
+        } else {
+            // Nếu không phải VNPay, đặt hàng bình thường
+            placeOrderOnly();
+        }
+    };
+
+    // Hàm đặt hàng và chuyển đến trang thanh toán
+    const placeOrderAndRedirectToPayment = async () => {
         setLoading(true);
         try {
             const token = localStorage.getItem("token");
@@ -394,14 +460,98 @@ const OrderPage = () => {
                 note: orderData.note,
                 products: orderData.products.map(item => ({
                     book: item._id,
-                    quantity: item.quantity,
-                    price: item.price
+                    quantity: item.quantity || 0,
+                    price: item.price || 0
                 })),
-                total_price: orderData.totalProductPrice,
-                shipping_fee: orderData.shippingFee,
-                total_payment: orderData.totalPayment,
+                total_price: orderData.totalProductPrice || 0,
+                shipping_fee: orderData.shippingFee || 0,
+                total_payment: orderData.totalPayment || 0,
                 coupon_id: orderData.coupon?._id || null,
-                discount_amount: orderData.discountAmount
+                discount_amount: orderData.discountAmount || 0
+            };
+
+            console.log("Gửi dữ liệu đơn hàng:", orderPayload);
+
+            const response = await axios.post(
+                "http://localhost:8080/api/v1/user/orders",
+                orderPayload,
+                {
+                    headers: { 
+                        Authorization: `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                }
+            );
+
+            console.log("Response từ server:", response.data);
+
+            if (response.data.success) {
+                message.success("Đặt hàng thành công! Vui lòng thanh toán để hoàn tất đơn hàng.");
+                
+                // Chuẩn bị dữ liệu đơn hàng để truyền đến trang thanh toán
+                const orderDataForPayment = {
+                    _id: response.data.data.order._id,
+                    order_total_price: response.data.data.order.order_total_price,
+                    order_shipping_fee: response.data.data.order.order_shipping_fee,
+                    order_order_date: response.data.data.order.order_order_date,
+                    order_status: {
+                        order_status_name: "pending"
+                    },
+                    payment_method: orderData.paymentMethod,
+                    products: orderData.products,
+                    address: orderData.selectedAddress,
+                    shipping_method: orderData.shippingMethod,
+                    note: orderData.note,
+                    order_discount_amount: orderData.discountAmount || 0
+                };
+                
+                navigate("/user/payment", { 
+                    state: { orderData: orderDataForPayment } 
+                });
+            } else {
+                message.error(response.data.message || "Có lỗi xảy ra khi đặt hàng!");
+            }
+        } catch (error) {
+            console.error("Lỗi khi đặt hàng:", error);
+            if (error.response?.data?.message) {
+                message.error(error.response.data.message);
+            } else if (error.response?.status === 401) {
+                message.error("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại!");
+                navigate('/login');
+            } else {
+                message.error("Có lỗi xảy ra khi đặt hàng!");
+            }
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    // Hàm chỉ đặt hàng, không thanh toán
+    const placeOrderOnly = async () => {
+        setLoading(true);
+        try {
+            const token = localStorage.getItem("token");
+            if (!token) {
+                message.error("Vui lòng đăng nhập để đặt hàng!");
+                navigate('/login');
+                return;
+            }
+
+            const orderPayload = {
+                address: orderData.selectedAddress,
+                payment_method: orderData.paymentMethod,
+                shipping_method: orderData.shippingMethod,
+                note: orderData.note,
+                products: orderData.products.map(item => ({
+                    book: item._id,
+                    quantity: item.quantity || 0,
+                    price: item.price || 0
+                })),
+                total_price: orderData.totalProductPrice || 0,
+                shipping_fee: orderData.shippingFee || 0,
+                total_payment: orderData.totalPayment || 0,
+                coupon_id: orderData.coupon?._id || null,
+                discount_amount: orderData.discountAmount || 0
             };
 
             console.log("Gửi dữ liệu đơn hàng:", orderPayload);
@@ -423,31 +573,11 @@ const OrderPage = () => {
                 if (orderData.paymentMethod === "cod") {
                     // Nếu là COD, hiển thị thông báo thành công và chuyển về trang chủ
                     message.success("Đặt hàng thành công! Vui lòng chờ xác nhận từ admin.");
-                    navigate("/");
+                    navigate("/home");
                 } else if (orderData.paymentMethod === "vnpay") {
-                    // Nếu là VNPay, chuyển đến trang thanh toán
-                    message.success("Đặt hàng thành công! Vui lòng thanh toán để hoàn tất đơn hàng.");
-                    
-                    // Chuẩn bị dữ liệu đơn hàng để truyền đến trang thanh toán
-                    const orderDataForPayment = {
-                        _id: response.data.data.order._id,
-                        order_total_price: response.data.data.order.order_total_price,
-                        order_shipping_fee: response.data.data.order.order_shipping_fee,
-                        order_order_date: response.data.data.order.order_order_date,
-                        order_status: {
-                            order_status_name: "pending"
-                        },
-                        payment_method: orderData.paymentMethod, // Sử dụng giá trị từ form
-                        products: orderData.products,
-                        address: orderData.selectedAddress,
-                        shipping_method: orderData.shippingMethod,
-                        note: orderData.note,
-                        order_discount_amount: orderData.discountAmount
-                    };
-                    
-                    navigate("/user/payment", { 
-                        state: { orderData: orderDataForPayment } 
-                    });
+                    // Nếu là VNPay, chuyển đến trang đơn hàng của tôi
+                    message.success("Đặt hàng thành công! Bạn có thể thanh toán sau trong phần 'Đơn hàng của tôi'.");
+                    navigate("/user/orders");
                 }
             } else {
                 message.error(response.data.message || "Có lỗi xảy ra khi đặt hàng!");
@@ -629,17 +759,24 @@ const OrderPage = () => {
 
     // Helper function để format tiền
     const formatCurrency = (amount) => {
+        if (amount === undefined || amount === null || isNaN(amount)) {
+            return "0 ₫";
+        }
         return amount.toLocaleString("vi-VN") + " ₫";
     };
 
     // Helper function để tính tổng tiền thanh toán
     const calculateTotalPayment = () => {
-        return orderData.totalProductPrice + orderData.shippingFee - orderData.discountAmount;
+        const totalProductPrice = orderData.totalProductPrice || 0;
+        const shippingFee = orderData.shippingFee || 0;
+        const discountAmount = orderData.discountAmount || 0;
+        return totalProductPrice + shippingFee - discountAmount;
     };
 
     // Helper function để kiểm tra có được miễn phí vận chuyển không
     const isFreeShipping = () => {
-        return orderData.shippingMethod === "standard" && orderData.totalProductPrice >= 200000;
+        const totalProductPrice = orderData.totalProductPrice || 0;
+        return orderData.shippingMethod === "standard" && totalProductPrice >= 200000;
     };
 
     const userMenuItems = [
@@ -846,7 +983,7 @@ const OrderPage = () => {
                                 {/* Tổng tiền hàng */}
                                 <div className="d-flex justify-content-between">
                                     <Text>Tổng tiền hàng:</Text>
-                                    <Text strong>{formatCurrency(orderData.totalProductPrice)}</Text>
+                                    <Text strong>{formatCurrency(orderData.totalProductPrice || 0)}</Text>
                                 </div>
                                 
                                 {/* Phí vận chuyển */}
@@ -856,7 +993,7 @@ const OrderPage = () => {
                                         {orderData.shippingFee === 0 ? (
                                             <span className="text-success">Miễn phí</span>
                                         ) : (
-                                            formatCurrency(orderData.shippingFee)
+                                            formatCurrency(orderData.shippingFee || 0)
                                         )}
                                     </Text>
                                 </div>
@@ -866,7 +1003,7 @@ const OrderPage = () => {
                                     <>
                                         <div className="d-flex justify-content-between">
                                             <Text>Giảm giá:</Text>
-                                            <Text type="danger">-{formatCurrency(orderData.discountAmount)}</Text>
+                                            <Text type="danger">-{formatCurrency(orderData.discountAmount || 0)}</Text>
                                         </div>
                                         {orderData.coupon && (
                                             <div className="d-flex justify-content-between">
@@ -898,7 +1035,7 @@ const OrderPage = () => {
                                         textAlign: 'center'
                                     }}>
                                         <Text type="success" style={{ fontSize: '14px', fontWeight: '500' }}>
-                                            🎉 Bạn đã tiết kiệm được {formatCurrency(orderData.discountAmount)}
+                                            🎉 Bạn đã tiết kiệm được {formatCurrency(orderData.discountAmount || 0)}
                                         </Text>
                                         {orderData.coupon && (
                                             <div style={{ marginTop: '4px' }}>

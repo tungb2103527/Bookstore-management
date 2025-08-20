@@ -89,6 +89,35 @@ const UserOrdersPage = () => {
         }
     };
 
+    // Hàm xử lý thanh toán đơn hàng
+    const handlePayment = (order) => {
+        // Chuẩn bị dữ liệu đơn hàng để truyền đến trang thanh toán
+        const orderDataForPayment = {
+            _id: order._id,
+            order_total_price: order.order_total_price,
+            order_shipping_fee: order.order_shipping_fee,
+            order_order_date: order.order_order_date,
+            order_status: order.order_status,
+            payment_method: order.payment_method.payment_method_name,
+            products: order.order_details?.map(detail => ({
+                _id: detail.book._id,
+                name: detail.book.name,
+                price: detail.order_detail_price,
+                quantity: detail.order_detail_quantity,
+                image: detail.book.image
+            })) || [],
+            address: order.address,
+            shipping_method: "standard", // Mặc định
+            note: order.order_note,
+            order_discount_amount: order.order_discount_amount || 0
+        };
+        
+        // Chuyển đến trang thanh toán
+        navigate("/user/payment", { 
+            state: { orderData: orderDataForPayment } 
+        });
+    };
+
     const columns = [
         {
             title: "Mã đơn hàng",
@@ -129,6 +158,25 @@ const UserOrdersPage = () => {
             render: (method) => getPaymentMethodText(method.payment_method_name),
         },
         {
+            title: "Trạng thái thanh toán",
+            key: "payment_status",
+            render: (_, record) => {
+                // Kiểm tra trạng thái thanh toán
+                const isVnPay = record.payment_method?.payment_method_name === "vnpay";
+                const isPending = record.order_status?.order_status_name === "pending";
+                
+                if (isVnPay && isPending) {
+                    return <Tag color="orange">Chưa thanh toán</Tag>;
+                } else if (isVnPay && !isPending) {
+                    return <Tag color="green">Đã thanh toán</Tag>;
+                } else if (record.payment_method?.payment_method_name === "cash_on_delivery") {
+                    return <Tag color="blue">Thanh toán khi nhận hàng</Tag>;
+                } else {
+                    return <Tag color="default">N/A</Tag>;
+                }
+            },
+        },
+        {
             title: "Thao tác",
             key: "actions",
             render: (_, record) => (
@@ -141,6 +189,18 @@ const UserOrdersPage = () => {
                     >
                         Chi tiết
                     </Button>
+                    {/* Hiển thị nút thanh toán cho đơn hàng VNPay chưa thanh toán */}
+                    {record.payment_method?.payment_method_name === "vnpay" && 
+                     record.order_status?.order_status_name === "pending" && (
+                        <Button
+                            type="primary"
+                            danger
+                            size="small"
+                            onClick={() => handlePayment(record)}
+                        >
+                            Thanh toán
+                        </Button>
+                    )}
                 </Space>
             ),
         },

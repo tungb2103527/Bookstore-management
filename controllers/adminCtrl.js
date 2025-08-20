@@ -1,7 +1,4 @@
 const User = require("../models/userModel");
-const Admin = require("../models/adminModel");
-const Employee = require("../models/employeeModel");
-const Customer = require("../models/customerModel");
 const bcrypt = require("bcryptjs");
 const mongoose = require("mongoose");
 const bookCategory = require("../models/categoryModel");
@@ -31,23 +28,15 @@ const getAllUsersController = async (req, res) => {
 };
 
 //Tai khoan
-// 📌 Lấy danh sách tất cả tài khoản (có populate thông tin chi tiết)
+// 📌 Lấy danh sách tất cả tài khoản từ bảng users
 const getAllAccountController = async (req, res) => {
     try {
         // Lấy danh sách tất cả tài khoản từ `users`, ẩn mật khẩu
         const users = await User.find({ status: { $ne: "pending" } }).select("-password");
 
-        // Chia danh sách theo role
-        const admins = await Admin.find({ status: { $ne: "pending" } }).select("-password");
-        const employees = await Employee.find({ status: { $ne: "pending" } }).select("-password");
-        const customers = await Customer.find({ status: { $ne: "pending" } }).select("-password");
-
-        // Kết hợp tất cả vào một danh sách duy nhất
-        const allAccounts = [...admins, ...employees, ...customers];
-
         res.status(200).json({
             success: true,
-            data: allAccounts,
+            data: users,
         });
     } catch (error) {
         console.error(error);
@@ -59,7 +48,7 @@ const getAllAccountController = async (req, res) => {
     }
 };
 
-// 📌 Lấy thông tin một tài khoản (có populate thông tin chi tiết)
+// 📌 Lấy thông tin một tài khoản từ bảng users
 const getAccountController = async (req, res) => {
     try {
         // Tìm user theo ID (ẩn mật khẩu)
@@ -72,28 +61,9 @@ const getAccountController = async (req, res) => {
             });
         }
 
-        let userDetails = null;
-
-        // Tìm thông tin chi tiết dựa trên vai trò
-        if (user.role === "admin") {
-            userDetails = await Admin.findById(req.params.id).select("-password");
-        } else if (user.role === "employee") {
-            userDetails = await Employee.findById(req.params.id).select("-password");
-        } else if (user.role === "customer") {
-            userDetails = await Customer.findById(req.params.id).select("-password");
-        }
-
-        // Nếu không có thông tin chi tiết trong bảng tương ứng
-        if (!userDetails) {
-            return res.status(404).json({
-                success: false,
-                message: `Không tìm thấy thông tin chi tiết cho ${user.role}`,
-            });
-        }
-
         res.status(200).json({
             success: true,
-            data: userDetails,
+            data: user,
         });
     } catch (error) {
         console.error(error);
@@ -115,7 +85,6 @@ const createAccountController = async (req, res) => {
             address,
             role,
             isBlocked,
-            hire_date,
         } = req.body;
         if (!role) role = "customer";
 
@@ -148,22 +117,8 @@ const createAccountController = async (req, res) => {
             isBlocked: isBlocked || false,
         });
 
-        let reference;
-        if (role === "admin") {
-            reference = new Admin({ _id: newUser._id, ...newUser.toObject() });
-        } else if (role === "employee") {
-            reference = new Employee({
-                _id: newUser._id,
-                ...newUser.toObject(),
-                hire_date: hire_date || Date.now(),
-            });
-        } else {
-            reference = new Customer({ _id: newUser._id, ...newUser.toObject() });
-        }
-
-        // Lưu dữ liệu
+        // Lưu dữ liệu vào bảng users
         await newUser.save();
-        await reference.save();
 
         res.status(201).json({
             success: true,
@@ -179,8 +134,7 @@ const createAccountController = async (req, res) => {
 const updateAccountController = async (req, res) => {
     try {
         const { id } = req.params;
-        const { name, email, phone, address, role, isBlocked, hire_date } =
-            req.body;
+        const { name, email, phone, address, role, isBlocked } = req.body;
         let { password } = req.body;
 
         let updateData = { name, email, phone, address, isBlocked };
@@ -193,8 +147,6 @@ const updateAccountController = async (req, res) => {
                 message: "Tài khoản không tồn tại!",
             });
         }
-
-        const oldRole = existingUser.role;
 
         // Nếu có email mới, kiểm tra xem có bị trùng không
         if (email && email !== existingUser.email) {
@@ -218,7 +170,7 @@ const updateAccountController = async (req, res) => {
         // Kiểm tra xem user có liên kết với đơn hàng không
         const hasLinkedOrders = await Order.exists({ user: id });
 
-        if (oldRole !== role) {
+        if (existingUser.role !== role) {
             if (hasLinkedOrders) {
                 return res.status(400).json({
                     success: false,
@@ -226,58 +178,6 @@ const updateAccountController = async (req, res) => {
                         "Không thể cập nhật vai trò vì tài khoản đã có đơn hàng!",
                 });
             }
-
-            // Xóa vai trò cũ trước khi tạo mới
-            await Promise.all([
-                oldRole === "employee" && Employee.findByIdAndDelete(id),
-                oldRole === "admin" && Admin.findByIdAndDelete(id),
-                oldRole === "customer" && Customer.findByIdAndDelete(id),
-            ]);
-
-            // Đợi xóa xong rồi mới tạo mới
-            const roleModelMap = {
-                employee: Employee,
-                admin: Admin,
-                customer: Customer,
-            };
-
-            if (!roleModelMap[role]) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Vai trò không hợp lệ!",
-                });
-            }
-
-            const newRoleData = {
-                _id: id,
-                ...updateData,
-                ...(role === "employee" && { hire_date: hire_date || Date.now() }),
-            };
-
-            await roleModelMap[role].create(newRoleData);
-        } else {
-            // Nếu role không đổi, cập nhật dữ liệu theo bảng tương ứng
-            const roleModelMap = {
-                admin: Admin,
-                employee: Employee,
-                customer: Customer,
-            };
-
-            if (!roleModelMap[role]) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Vai trò không hợp lệ!",
-                });
-            }
-
-            const updatedData =
-                role === "employee"
-                    ? { ...updateData, hire_date: hire_date || existingUser.hire_date }
-                    : updateData;
-
-            await roleModelMap[role].findByIdAndUpdate(id, updatedData, {
-                new: true,
-            });
         }
 
         // Cập nhật thông tin trong bảng User
@@ -301,7 +201,7 @@ const deleteAccountController = async (req, res) => {
     try {
         const { id } = req.params;
 
-        // Kiểm tra xem tài khoản có tồn tại không trong tất cả bảng
+        // Kiểm tra xem tài khoản có tồn tại không
         let existingUser = await User.findById(id);
 
         if (!existingUser) {
@@ -311,8 +211,6 @@ const deleteAccountController = async (req, res) => {
             });
         }
 
-        const role = existingUser.role;
-
         // Kiểm tra xem tài khoản có trong Order không
         const hasLinkedOrders = await Order.exists({ user: id });
 
@@ -321,15 +219,6 @@ const deleteAccountController = async (req, res) => {
                 success: false,
                 message: "Không thể xóa tài khoản vì đã có đơn hàng!",
             });
-        }
-
-        // Xóa tài khoản từ bảng tương ứng với role
-        if (role === "admin") {
-            await Admin.findByIdAndDelete(id);
-        } else if (role === "employee") {
-            await Employee.findByIdAndDelete(id);
-        } else if (role === "customer") {
-            await Customer.findByIdAndDelete(id);
         }
 
         // Xóa tài khoản trong bảng users
@@ -749,17 +638,17 @@ const updateOrderStatusController = async (req, res) => {
 
         // Nếu có action cụ thể (confirm/reject), xử lý logic tương ứng
         if (orderAction === "confirm") {
-            // Tìm trạng thái "đang chuẩn bị"
-            const preparingStatus = await OrderStatus.findOne({ order_status_name: "preparing" });
-            if (!preparingStatus) {
+            // Tìm trạng thái "đã xác nhận"
+            const confirmedStatus = await OrderStatus.findOne({ order_status_name: "confirmed" });
+            if (!confirmedStatus) {
                 return res.status(400).json({
                     success: false,
-                    message: "Không tìm thấy trạng thái 'đang chuẩn bị'",
+                    message: "Không tìm thấy trạng thái 'đã xác nhận'",
                 });
             }
             
-            // Cập nhật trạng thái thành "đang chuẩn bị"
-            order.order_status = preparingStatus._id;
+            // Cập nhật trạng thái thành "đã xác nhận"
+            order.order_status = confirmedStatus._id;
             
             // Kiểm tra phương thức thanh toán
             const PaymentMethod = require("../models/paymentMethodModel");
@@ -783,7 +672,7 @@ const updateOrderStatusController = async (req, res) => {
             
             return res.status(200).json({
                 success: true,
-                message: "Xác nhận đơn hàng thành công! Đơn hàng đã chuyển sang trạng thái 'đang chuẩn bị'",
+                message: "Xác nhận đơn hàng thành công! Đơn hàng đã chuyển sang trạng thái 'đã xác nhận'",
                 data: order,
             });
             
@@ -835,8 +724,17 @@ const updateOrderStatusController = async (req, res) => {
 
         // Xử lý cập nhật trạng thái thông thường (nếu có order_status)
         if (order_status) {
-            // Kiểm tra trạng thái mới có hợp lệ không
-            const newStatus = await OrderStatus.findById(order_status);
+            let newStatus;
+            
+            // Kiểm tra xem order_status có phải là ObjectId hay không
+            if (mongoose.Types.ObjectId.isValid(order_status)) {
+                // Nếu là ObjectId, tìm theo _id
+                newStatus = await OrderStatus.findById(order_status);
+            } else {
+                // Nếu là string, tìm theo order_status_name
+                newStatus = await OrderStatus.findOne({ order_status_name: order_status });
+            }
+            
             if (!newStatus) {
                 return res.status(400).json({
                     success: false,
@@ -845,7 +743,7 @@ const updateOrderStatusController = async (req, res) => {
             }
 
             // Cập nhật trạng thái thông thường
-            order.order_status = order_status;
+            order.order_status = newStatus._id;
             
             // Nếu trạng thái là "hoàn thành", cập nhật ngày giao hàng
             if (newStatus.order_status_name === "completed") {

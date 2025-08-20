@@ -59,7 +59,14 @@ export const CustomerRoute = ({ children }) => {
 
     // Nếu có token nhưng không phải customer, chuyển về trang chủ
     if (localStorage.getItem("token") && user && user.role !== "customer") {
-        return <Navigate to="/" />;
+        // Chuyển hướng dựa trên vai trò người dùng
+        if (user.role === "admin") {
+            return <Navigate to="/admin/account" replace />;
+        } else if (user.role === "employee") {
+            return <Navigate to="/admin/book/" replace />;
+        } else {
+            return <Navigate to="/home" replace />;
+        }
     }
 
     return children;

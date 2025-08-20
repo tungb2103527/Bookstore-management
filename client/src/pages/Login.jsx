@@ -26,7 +26,15 @@ const Login = () => {
             if (res.data.success) {
                 localStorage.setItem("token", res.data.token);
                 message.success("Đăng nhập thành công!");
-                navigate("/");
+                
+                // Chuyển hướng dựa trên vai trò người dùng
+                if (res.data.user.role === "admin") {
+                    navigate("/admin/account");
+                } else if (res.data.user.role === "employee") {
+                    navigate("/admin/book/");
+                } else {
+                    navigate("/home");
+                }
             } else {
                 message.error(res.data.message);
             }

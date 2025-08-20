@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import Layout from "../../../components/Layout";
-import { Form, Input, message, Select, DatePicker } from "antd";
+import { Form, Input, message, Select } from "antd";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { hideLoading, showLoading } from "../../../redux/features/alertSlice";
@@ -15,6 +15,7 @@ const CreateAccountPage = () => {
     const onFinishHandler = async (values) => {
         try {
             dispatch(showLoading());
+            
             const res = await axios.post(
                 "http://localhost:8080/api/v1/admin/account",
                 values,
@@ -108,11 +109,7 @@ const CreateAccountPage = () => {
                             <Select.Option value="customer">Khách hàng</Select.Option>
                         </Select>
                     </Form.Item>
-                    {role === "employee" && (
-                        <Form.Item label="Ngày nhận việc" name="hire_date">
-                            <DatePicker className="w-100" format="DD/MM/YYYY" />
-                        </Form.Item>
-                    )}
+
                     <Form.Item
                         label="Trạng thái"
                         name="isBlocked"

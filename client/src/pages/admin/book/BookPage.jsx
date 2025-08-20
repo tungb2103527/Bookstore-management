@@ -5,10 +5,12 @@ import { MdOutlineAddBox, MdOutlineDelete } from "react-icons/md";
 import axios from "axios";
 import { Tabs, Pagination } from "antd";
 import Layout from "../../../components/Layout";
+import { useSelector } from "react-redux";
 
 const { TabPane } = Tabs;
 
 const BookPage = () => {
+  const { user } = useSelector((state) => state.user);
   const [books, setBooks] = useState([]);
   const [categories, setCategories] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -154,6 +156,9 @@ const BookPage = () => {
         }}
       >
         <h1 className="text-center mb-4">📚 QUẢN LÝ SÁCH</h1>
+        <p className="text-center text-muted mb-4">
+          {user?.role === 'employee' ? 'Nhân viên' : 'Admin'} - Quản lý thông tin sách và danh mục
+        </p>
 
         {/* Tìm kiếm và thêm sản phẩm */}
         <div className="d-flex flex-column align-items-center mb-4">

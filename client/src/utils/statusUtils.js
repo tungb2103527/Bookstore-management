@@ -4,7 +4,6 @@
 export const validOrderStatuses = [
     { _id: "pending", order_status_name: "pending", display_name: "Chờ xác nhận" },
     { _id: "confirmed", order_status_name: "confirmed", display_name: "Đã xác nhận" },
-    { _id: "preparing", order_status_name: "preparing", display_name: "Đang chuẩn bị" },
     { _id: "shipping", order_status_name: "shipping", display_name: "Đang vận chuyển" },
     { _id: "completed", order_status_name: "completed", display_name: "Hoàn thành" },
     { _id: "cancelled", order_status_name: "cancelled", display_name: "Đã hủy" }
@@ -14,7 +13,6 @@ export const validOrderStatuses = [
 export const orderStatusMapping = {
     "pending": "Chờ xác nhận",
     "confirmed": "Đã xác nhận", 
-    "preparing": "Đang chuẩn bị",
     "shipping": "Đang vận chuyển",
     "completed": "Hoàn thành",
     "cancelled": "Đã hủy",
@@ -50,7 +48,6 @@ export const getOrderStatusColor = (status) => {
     const statusColors = {
         "pending": "orange",
         "confirmed": "blue",
-        "preparing": "blue",
         "shipping": "cyan",
         "completed": "green",
         "cancelled": "red",

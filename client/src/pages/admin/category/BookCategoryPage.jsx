@@ -4,8 +4,10 @@ import { Link } from "react-router-dom";
 import { AiOutlineEdit } from "react-icons/ai";
 import { MdOutlineAddBox, MdOutlineDelete } from "react-icons/md";
 import axios from "axios";
+import { useSelector } from "react-redux";
 
 const BookCategoryPage = () => {
+    const { user } = useSelector((state) => state.user);
     const [bookCategories, setBookCategories] = useState([]);
 
     // ✅ Lấy danh mục sách
@@ -42,6 +44,9 @@ const BookCategoryPage = () => {
                 }}
             >
                 <h1 className="text-center mb-4">📖 QUẢN LÝ DANH MỤC SÁCH</h1>
+                <p className="text-center text-muted mb-4">
+                    {user?.role === 'employee' ? 'Nhân viên' : 'Admin'} - Quản lý danh mục sách
+                </p>
 
                 {/* Nút thêm danh mục */}
                 <div className="d-flex justify-content-end mb-4">

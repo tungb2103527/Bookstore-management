@@ -199,9 +199,9 @@ const getUserReviewForBook = async (req, res) => {
 // Admin: Lấy tất cả đánh giá (quản lý)
 const getAllReviews = async (req, res) => {
     try {
-        // Kiểm tra quyền admin
-        if (req.user.role !== 'admin') {
-            return res.status(403).json({ message: "Chỉ admin mới có quyền truy cập" });
+        // Kiểm tra quyền admin hoặc employee
+        if (req.user.role !== 'admin' && req.user.role !== 'employee') {
+            return res.status(403).json({ message: "Chỉ admin và nhân viên mới có quyền truy cập" });
         }
 
         const page = parseInt(req.query.page) || 1;
@@ -278,12 +278,12 @@ const getAllReviews = async (req, res) => {
     }
 };
 
-// Admin: Thống kê đánh giá
+// Admin/Employee: Thống kê đánh giá
 const getReviewStats = async (req, res) => {
     try {
-        // Kiểm tra quyền admin
-        if (req.user.role !== 'admin') {
-            return res.status(403).json({ message: "Chỉ admin mới có quyền truy cập" });
+        // Kiểm tra quyền admin hoặc employee
+        if (req.user.role !== 'admin' && req.user.role !== 'employee') {
+            return res.status(403).json({ message: "Chỉ admin và nhân viên mới có quyền truy cập" });
         }
 
         const stats = await Review.aggregate([

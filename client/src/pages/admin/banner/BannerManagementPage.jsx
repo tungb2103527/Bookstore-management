@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useSelector } from "react-redux";
 import {
     Table,
     Button,
@@ -41,6 +42,7 @@ const { TextArea } = Input;
 const { RangePicker } = DatePicker;
 
 const BannerManagementPage = () => {
+    const { user } = useSelector((state) => state.user);
     const [banners, setBanners] = useState([]);
     const [loading, setLoading] = useState(false);
     const [modalVisible, setModalVisible] = useState(false);
@@ -57,7 +59,7 @@ const BannerManagementPage = () => {
         current: 1,
         pageSize: 10,
         total: 0
-    });
+ });
 
     useEffect(() => {
         fetchBanners();
@@ -436,7 +438,14 @@ const BannerManagementPage = () => {
 
             {/* Table */}
             <Card
-                title="Quản lý Banner"
+                title={
+                    <div>
+                        <div>Quản lý Banner</div>
+                        <div style={{ fontSize: '14px', color: '#666', fontWeight: 'normal' }}>
+                            {user?.role === 'employee' ? 'Nhân viên' : 'Admin'} - Quản lý banner quảng cáo
+                        </div>
+                    </div>
+                }
                 extra={
                     <Button
                         type="primary"

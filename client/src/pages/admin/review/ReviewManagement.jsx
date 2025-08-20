@@ -46,6 +46,7 @@ const { RangePicker } = DatePicker;
 
 const ReviewManagement = () => {
     const dispatch = useDispatch();
+    const { user } = useSelector((state) => state.user);
     const { reviews, stats, pagination, loading, error, success } = useSelector((state) => state.review);
 
     const [filters, setFilters] = useState({
@@ -395,6 +396,9 @@ const ReviewManagement = () => {
         <div style={{ padding: '24px' }}>
             <div style={{ marginBottom: 24 }}>
                 <h2>Quản lý đánh giá sản phẩm</h2>
+                <p style={{ color: '#666', margin: 0 }}>
+                    {user?.role === 'employee' ? 'Nhân viên' : 'Admin'} - Quản lý và theo dõi đánh giá của khách hàng
+                </p>
             </div>
 
             {/* Thống kê */}

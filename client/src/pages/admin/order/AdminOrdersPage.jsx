@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import Layout from "../../../components/Layout";
+import { useSelector } from "react-redux";
 import { 
     Table, 
     Card, 
@@ -41,6 +42,7 @@ const { Title, Text } = Typography;
 const { Option } = Select;
 
 const AdminOrdersPage = () => {
+    const { user } = useSelector((state) => state.user);
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(false);
     const [selectedOrder, setSelectedOrder] = useState(null);
@@ -52,8 +54,7 @@ const AdminOrdersPage = () => {
 
     useEffect(() => {
         fetchOrders();
-        // Sử dụng validOrderStatuses từ utility
-        setOrderStatuses(validOrderStatuses);
+        fetchOrderStatuses();
     }, []);
 
     const fetchOrders = async () => {
@@ -72,6 +73,23 @@ const AdminOrdersPage = () => {
             message.error("Không thể tải danh sách đơn hàng!");
         } finally {
             setLoading(false);
+        }
+    };
+
+    const fetchOrderStatuses = async () => {
+        try {
+            const token = localStorage.getItem("token");
+            const response = await axios.get("http://localhost:8080/api/v1/admin/order-statuses", {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+
+            if (response.data.success) {
+                setOrderStatuses(response.data.data);
+            }
+        } catch (error) {
+            console.error("Lỗi khi lấy danh sách trạng thái:", error);
+            // Fallback về hardcoded statuses nếu API fail
+            setOrderStatuses(validOrderStatuses);
         }
     };
 
@@ -94,11 +112,16 @@ const AdminOrdersPage = () => {
 
     const showUpdateStatus = (order) => {
         setSelectedOrder(order);
-        // Tìm trạng thái hiện tại trong validOrderStatuses để lấy _id
-        const currentStatus = validOrderStatuses.find(
-            status => status.order_status_name === order.order_status?.order_status_name
-        );
-        setSelectedStatus(currentStatus ? currentStatus._id : "");
+        // Sử dụng _id thực tế từ order_status nếu có
+        if (order.order_status && order.order_status._id) {
+            setSelectedStatus(order.order_status._id);
+        } else {
+            // Fallback: tìm trạng thái theo tên
+            const currentStatus = orderStatuses.find(
+                status => status.order_status_name === order.order_status?.order_status_name
+            );
+            setSelectedStatus(currentStatus ? currentStatus._id : "");
+        }
         setUpdateModalVisible(true);
     };
 
@@ -111,16 +134,10 @@ const AdminOrdersPage = () => {
         setUpdatingStatus(true);
         try {
             const token = localStorage.getItem("token");
-            // Tìm trạng thái theo _id để lấy order_status_name
-            const selectedStatusObj = validOrderStatuses.find(status => status._id === selectedStatus);
-            if (!selectedStatusObj) {
-                message.error("Trạng thái không hợp lệ!");
-                return;
-            }
-
+            // Sử dụng _id trực tiếp thay vì tìm kiếm
             const response = await axios.put(
                 `http://localhost:8080/api/v1/admin/orders/${selectedOrder._id}/status`,
-                { order_status: selectedStatusObj.order_status_name },
+                { order_status: selectedStatus },
                 { headers: { Authorization: `Bearer ${token}` } }
             );
 
@@ -217,11 +234,21 @@ const AdminOrdersPage = () => {
             title: "Trạng thái",
             dataIndex: "order_status",
             key: "order_status",
-            render: (status) => (
-                <Tag color={getOrderStatusColor(status?.order_status_name)}>
-                    {getOrderStatusText(status)}
-                </Tag>
-            ),
+            render: (status) => {
+                if (!status) {
+                    return <Tag color="default">N/A</Tag>;
+                }
+                
+                const statusName = status.order_status_name;
+                const displayName = status.display_name || getOrderStatusText(status);
+                const color = getOrderStatusColor(statusName);
+                
+                return (
+                    <Tag color={color}>
+                        {displayName}
+                    </Tag>
+                );
+            },
         },
         {
             title: "Phương thức thanh toán",
@@ -274,9 +301,9 @@ const AdminOrdersPage = () => {
     const getStatistics = () => {
         const total = orders.length;
         
-        // Sử dụng validOrderStatuses để tính toán thống kê
+        // Sử dụng orderStatuses từ backend để tính toán thống kê
         const stats = {};
-        validOrderStatuses.forEach(status => {
+        orderStatuses.forEach(status => {
             stats[status.order_status_name] = orders.filter(
                 order => order.order_status?.order_status_name === status.order_status_name
             ).length;
@@ -286,7 +313,6 @@ const AdminOrdersPage = () => {
             total, 
             pending: stats.pending || 0,
             confirmed: stats.confirmed || 0,
-            preparing: stats.preparing || 0,
             shipping: stats.shipping || 0,
             completed: stats.completed || 0,
             cancelled: stats.cancelled || 0
@@ -300,6 +326,9 @@ const AdminOrdersPage = () => {
             <div className="p-4">
                 <div className="d-flex justify-content-between align-items-center mb-4">
                     <Title level={2}>Quản lý đơn hàng</Title>
+                <Text type="secondary" style={{ display: 'block', textAlign: 'center', marginBottom: 16 }}>
+                    {user?.role === 'employee' ? 'Nhân viên' : 'Admin'} - Quản lý và xử lý đơn hàng của khách hàng
+                </Text>
                     <Button
                         icon={<ReloadOutlined />}
                         onClick={fetchOrders}
@@ -335,16 +364,6 @@ const AdminOrdersPage = () => {
                             <Statistic
                                 title="Đã xác nhận"
                                 value={stats.confirmed}
-                                valueStyle={{ color: '#1890ff' }}
-                                prefix={<CheckCircleOutlined />}
-                            />
-                        </Card>
-                    </Col>
-                    <Col span={3}>
-                        <Card>
-                            <Statistic
-                                title="Đang chuẩn bị"
-                                value={stats.preparing}
                                 valueStyle={{ color: '#1890ff' }}
                                 prefix={<CheckCircleOutlined />}
                             />
@@ -442,9 +461,13 @@ const AdminOrdersPage = () => {
                                     {selectedOrder.user.email}
                                 </Descriptions.Item>
                                 <Descriptions.Item label="Trạng thái">
-                                    <Tag color={getOrderStatusColor(selectedOrder.order_status?.order_status_name)}>
-                                        {getOrderStatusText(selectedOrder.order_status)}
-                                    </Tag>
+                                    {selectedOrder.order_status ? (
+                                        <Tag color={getOrderStatusColor(selectedOrder.order_status.order_status_name)}>
+                                            {selectedOrder.order_status.display_name || getOrderStatusText(selectedOrder.order_status)}
+                                        </Tag>
+                                    ) : (
+                                        <Tag color="default">N/A</Tag>
+                                    )}
                                 </Descriptions.Item>
                                 <Descriptions.Item label="Phương thức thanh toán">
                                     {getPaymentMethodText(selectedOrder.payment_method.payment_method_name)}
@@ -570,9 +593,13 @@ const AdminOrdersPage = () => {
                 >
                     <div className="mb-3">
                         <Text strong>Trạng thái hiện tại: </Text>
-                        <Tag color={getOrderStatusColor(selectedOrder?.order_status?.order_status_name)}>
-                            {getOrderStatusText(selectedOrder?.order_status)}
-                        </Tag>
+                        {selectedOrder?.order_status ? (
+                            <Tag color={getOrderStatusColor(selectedOrder.order_status.order_status_name)}>
+                                {selectedOrder.order_status.display_name || getOrderStatusText(selectedOrder.order_status)}
+                            </Tag>
+                        ) : (
+                            <Tag color="default">N/A</Tag>
+                        )}
                     </div>
                     <div>
                         <Text strong>Trạng thái mới: </Text>
@@ -582,7 +609,7 @@ const AdminOrdersPage = () => {
                             onChange={setSelectedStatus}
                             placeholder="Chọn trạng thái mới"
                         >
-                            {validOrderStatuses.map(status => (
+                            {orderStatuses.map(status => (
                                 <Option key={status._id} value={status._id}>
                                     {status.display_name}
                                 </Option>

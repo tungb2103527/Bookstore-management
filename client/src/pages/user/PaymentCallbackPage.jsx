@@ -162,7 +162,7 @@ const PaymentCallbackPage = () => {
                         </Button>
                         <Button 
                             size="large"
-                            onClick={() => navigate("/")}
+                            onClick={() => navigate("/home")}
                         >
                             Về trang chủ
                         </Button>

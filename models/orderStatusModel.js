@@ -8,7 +8,7 @@ const orderStatusSchema = new mongoose.Schema(
             unique: true,
             enum: [
                 "pending",           // Chờ xác nhận
-                "preparing",         // Đang chuẩn bị
+                "confirmed",         // Đã xác nhận
                 "shipping",          // Đang vận chuyển
                 "completed",         // Hoàn thành
                 "cancelled"          // Đã hủy
@@ -20,7 +20,7 @@ const orderStatusSchema = new mongoose.Schema(
             default: function() {
                 const displayNames = {
                     "pending": "Chờ xác nhận",
-                    "preparing": "Đang chuẩn bị",
+                    "confirmed": "Đã xác nhận",
                     "shipping": "Đang vận chuyển",
                     "completed": "Hoàn thành",
                     "cancelled": "Đã hủy"
